@@ -1,0 +1,98 @@
+## SUPPORT_TLS
+## MQTT_PRE_AUTH
+################################################################################
+#||   #ifdef MQTT_PRE_AUTH
+#||       #define SECURE_MODE             MODE_TLS_GUIDER
+#||   #else
+#||       #ifdef SUPPORT_TLS
+#||           #define SECURE_MODE         MODE_TLS_DIRECT
+#||       #else
+#||           #define SECURE_MODE         MODE_TCP_DIRECT_PLAIN
+#||       #endif
+#||   #endifSECURE_MODE
+################################################################################
+
+
+
+CFLAGS +=  -DPLATFORM_HAS_STDINT -DINFRA_COMPAT -DMQTT_COMM_ENABLED -DINFRA_TIMER -DINFRA_REPORT -DINFRA_STRING -DINFRA_NET  -DAWSS_SUPPORT_SMARTCONFIG -DHAL_CRYPTO   -DMBEDTLS_CIPHER_MODE_CFB \
+						-DINFRA_LOG_MUTE_DBG -DINFRA_LOG_MUTE_FLW -DINFRA_LOG_MUTE_INF -DDEV_BIND_ENABLED -DDEVICE_MODEL_ENABLED -DINFRA_CJSON -DINFRA_LOG_MUTE_CRT\
+												-DPLATFORM_HAS_DYNMEM  -DINFRA_PREAUTH -DINFRA_HTTPC  -DINFRA_JSON_PARSER -DWIFI_PROVISION_ENABLED -DAWSS_DISABLE_ENROLLEE -DCOAP_OBSERVE_CLIENT_DISABLE -DAWSS_DISABLE_REGISTRAR -DINFRA_SHA1 -DINFRA_LOG
+CFLAGS +=  -DSUPPORT_TLS   -DAWSS_SUPPORT_AHA   -DOTA_ENABLED -DAWSS_SUPPORT_HT40
+
+CFLAGS +=	-I$(ALIYUN_PATH)/src/mqtt \
+  -I$(ALIYUN_PATH)/src/mqtt/impl \
+  -I$(ALIYUN_PATH)/src/ota \
+  -I$(ALIYUN_PATH)/src/wifi_provision \
+  -I$(ALIYUN_PATH)/src/wifi_provision/dev_ap \
+  -I$(ALIYUN_PATH)/src/wifi_provision/phone_ap \
+  -I$(ALIYUN_PATH)/src/wifi_provision/router_ap \
+  -I$(ALIYUN_PATH)/src/wifi_provision/ht40 \
+  -I$(ALIYUN_PATH)/src/wifi_provision/smartconfig \
+  -I$(ALIYUN_PATH)/src/wifi_provision/zero_config \
+  -I$(ALIYUN_PATH)/src/wifi_provision/frameworks \
+  -I$(ALIYUN_PATH)/src/wifi_provision/frameworks/ieee80211 \
+  -I$(ALIYUN_PATH)/src/wifi_provision/frameworks/utils \
+  -I$(ALIYUN_PATH)/src/wifi_provision/frameworks/statics \
+  -I$(ALIYUN_PATH)/src/wifi_provision/frameworks/aplist \
+  -I$(ALIYUN_PATH)/src/infra \
+  -I$(ALIYUN_PATH)/src/http \
+  -I$(ALIYUN_PATH)/src/dynamic_register\
+  -I$(ALIYUN_PATH)/src/dev_reset\
+  -I$(ALIYUN_PATH)/src/dev_model\
+  -I$(ALIYUN_PATH)/src/dev_model/alcs\
+  -I$(ALIYUN_PATH)/src/dev_model/client\
+  -I$(ALIYUN_PATH)/src/dev_model/server\
+  -I$(ALIYUN_PATH)/src/dev_model/deprecated\
+  -I$(ALIYUN_PATH)/src/dev_sign\
+  -I$(ALIYUN_PATH)/src/dev_bind\
+  -I$(ALIYUN_PATH)/src/dev_bind/impl\
+  -I$(ALIYUN_PATH)/src/dev_bind/impl/os\
+  -I$(ALIYUN_PATH)/src/dev_bind/impl/awss_reset\
+  -I$(ALIYUN_PATH)/src/coap\
+  -I$(ALIYUN_PATH)/src/coap/CoAPPacket\
+  -I$(ALIYUN_PATH)/src/coap/server\
+  -I$(ALIYUN_PATH)/wrappers/altobeam_os\
+  -I$(ALIYUN_PATH)/wrappers 
+  
+	
+	
+	
+ALI_YUN_SRC := $(sort $(wildcard $(ALIYUN_PATH)/src/mqtt/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/mqtt/impl/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/ota/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/ht40/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/dev_ap/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/smartconfig/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/frameworks/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/frameworks/ieee80211/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/frameworks/utils/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/frameworks/statics/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/frameworks/aplist/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/infra/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dynamic_register/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/alcs/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/client/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/server/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/deprecated/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/*.c)) 
+#ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_model/examples/cJSON.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_sign/*.c))  
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_bind/*.c))  
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_bind/impl/*.c))  
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_bind/impl/os/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/dev_bind/impl/awss_reset/*.c))  
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/coap/*.c))  
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/coap/CoAPPacket/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/coap/server/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/wrappers/altobeam_os/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/wrappers/tls/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/mqtt/examples/mqtt_example_at.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/ota/examples/ota_example_mqtt.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/certs/root_ca.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/phone_ap/*.c)) 
+ALI_YUN_SRC += $(sort $(wildcard $(ALIYUN_PATH)/src/wifi_provision/router_ap/*.c)) 
+
+
+
+ALI_YUN_SRC_OBJS := $(patsubst %.c,%.o,${ALI_YUN_SRC})

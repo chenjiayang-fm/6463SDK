@@ -1,0 +1,27 @@
+#ifndef __IOT_IMPORT_CONFIG_H__
+#define __IOT_IMPORT_CONFIG_H__
+#ifndef CONFIG_HTTP_AUTH_TIMEOUT
+    #define CONFIG_HTTP_AUTH_TIMEOUT    (5 * 1000)
+#endif
+
+#ifndef CONFIG_MID_HTTP_TIMEOUT
+    #define CONFIG_MID_HTTP_TIMEOUT     (5 * 1000)
+#endif
+
+#ifndef CONFIG_GUIDER_AUTH_TIMEOUT
+    #define CONFIG_GUIDER_AUTH_TIMEOUT  (10 * 1000)
+#endif
+
+#ifndef CONFIG_COAP_AUTH_TIMEOUT
+    #define CONFIG_COAP_AUTH_TIMEOUT    (10 * 1000)
+#endif
+
+
+/* in wireless system, the timeout should be longer.
+ALI_YUN_CFLAGS += -DCONFIG_GUIDER_AUTH_TIMEOUT=500
+ALI_YUN_CFLAGS += -DCONFIG_HTTP_AUTH_TIMEOUT=500
+ALI_YUN_CFLAGS += -DCONFIG_MID_HTTP_TIMEOUT=500
+*/
+
+
+#endif  /* __IOT_IMPORT_CONFIG_H__ */

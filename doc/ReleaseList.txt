@@ -1,0 +1,20 @@
+2108 05.23 release list
+
+ATBM6421 flash uart programmer.doc
+ATBM6421 SDK API Guide.docx
+ATBM6421 wifi IOT spec.doc
+ATBM6421 应用示例.doc
+ATBM6421 快速入门指南.doc
+
+
+
+2108 06.31 release list
+
+ATBM6421 AT command.doc
+ATBM6421 bootloader programer.doc
+ATBM6421 flash uart programmer.doc
+ATBM6421 OTA固件升级.doc
+ATBM6421 SDK API Guide.docx
+ATBM6421 wifi IOT spec.doc
+ATBM6421 应用示例.doc
+ATBM6421 快速入门指南.doc

@@ -1,0 +1,21 @@
+/cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0//ble-host/nimble_v42/ext/tinycrypt/src/utils.o: \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/ble-host/nimble_v42/ext/tinycrypt/src/utils.c \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/ble-host/nimble_v42/ext/tinycrypt/include/tinycrypt/utils.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdint.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/errno.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/sys/errno.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdio.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/type.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stddef.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/inttypes.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdarg.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdlib.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/string.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdio.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/driver/wifi/mod_platform/export/reloc_defs.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-freertos/hal/cfg_cw1260_iot_fpga.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/config/app_config.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/src/extern_src/lwip-2.1.2/include/lwip/lwipopts.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/src/extern_src/lwip-2.1.2/include/arch/debug.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/include/rtos-comm/include/stdbool.h \
+ /cygdrive/c/Users/mjcgddq/Desktop/ATBM6463/SDK/atbm6463_mixed_sdk_for_eros_v0.5.0/ble-host/nimble_v42/ext/tinycrypt/include/tinycrypt/constants.h

@@ -1,0 +1,57 @@
+#################Ӄ4Ťփʇ?񐨒??ђ?Щ?Ⱡҫ??.bin####################################
+HALLIN ?=n
+CONFIG_ALI_YUN_LIB=n
+CONFIG_JOY_LINK_LIB=n
+CONFIG_FILE_SYSTEM_SUPPORT=n
+CONFIG_AT_CMD_SUPPORT=y
+CONFIG_MBEDTLS_SUPPORT=n
+CONFIG_AT_SSLCONN=n
+CONFIG_CSJON_ENABLE=n
+CONFIG_MQTT_AT_CMD_LIB=n
+CONFIG_OTA_SUPPORT=n
+CONFIG_PS_ENABLE=n
+CONFIG_SPI2_ENABLE=n
+CONFIG_UART_ECHO=y
+CONFIG_UART_CMD_DEBUG=n
+CONFIG_ADC_ENABLE=n
+CONFIG_SOFTAP_INIT=n
+CONFIG_PWM_ENABLE=n
+CONFIG_ALI_LIGHT=n
+CONFIG_WPA3_SUPPORT=y
+CONFIG_UART_USE_NEW=y
+
+CONFIG_TX_POWER_LIMIT_RATE = n
+CONFIG_TX_POWER_LIMIT_COUNTRY = n
+
+############################
+##     Special Config     ##
+############################
+##Model feature: AH4
+CONFIG_CHIP_MODEL=AH4
+
+##FLASH size: 1M/2M/2M_FS/4M/8M
+CONFIG_FLASH_SIZE=4M
+
+##DCDC config: single_dcdc/double_ioctrl/double_ioctrl_atbm
+CONFIG_DCDC_SET=single_dcdc
+
+##32K config: no_32k/inner_32k/outer_32k
+CONFIG_32K_SET=outer_32k
+
+##Matter config: y/n
+CONFIG_SUPPORT_MATTER=n
+
+##IPV6 config: y/n
+CONFIG_SUPPORT_IPV6=n
+
+##BLE config: none/nimble_v42
+CONFIG_BLE_CONFIG=nimble_v42
+
+##MBLETLS v3.6.4 New: y/n
+MBEDTLS_NEW=n
+
+##SDIO Enable: y/n
+SDIO_ENABLE=y
+
+##PSRAM Enable: y/n
+PSRAM_ENABLE=y

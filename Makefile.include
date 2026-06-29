@@ -1,0 +1,828 @@
+MY_SRC ?=$(shell pwd)
+RTOS_TOP_INCLUDE = $(MY_SRC)/include/
+$(info <Makefile.include> RTOS_TOP_INCLUDE:$(RTOS_TOP_INCLUDE))
+####################################################################
+ifeq ($(Linux),y)
+TOOLCHAINS = /wfhome/tools/Andestech/toolchains/nds32le-elf-mculib-v3/bin/
+endif
+CROSS_COMPILE ?= $(TOOLCHAINS)riscv32-elf-
+CC	:= $(CROSS_COMPILE)gcc
+CPP	:= $(CROSS_COMPILE)g++
+OBJCOPY	:= $(CROSS_COMPILE)objcopy
+AR	:= $(CROSS_COMPILE)ar
+AS	:= $(CROSS_COMPILE)as
+OBJCOPY = $(CROSS_COMPILE)objcopy
+OBJDUMP = $(CROSS_COMPILE)objdump
+NM = $(CROSS_COMPILE)nm
+LINKER	= $(CROSS_COMPILE)ld
+SIZE	= $(CROSS_COMPILE)size
+COMPILER = $(CC)
+AE210P = 1
+## debug: y, n
+DEBUG ?= n
+## mode: LOAD, XIP
+MODE ?= LOAD
+EX9 = n
+OPTIM	:= -Os -g3
+## WIFIMODE: AP, STA,TEST
+HMACMODE ?= STA
+DPLL :=40M 
+ARDUINO ?= n
+## WPS: setup WPS y/n
+WPS ?= n
+P2P ?= n
+##EROS
+CHIP ?=EROS
+CACHE_64K ?=y
+CONFIG_ALI_OS ?=n
+##  LWIP/LWIP_2.1.2
+LWIP_2_1_2 ?=y
+ROM_PATCH ?=n
+
+##SONOFF customer
+CONFIG_SONOFF_CUSTOMER ?= y
+
+##MQTT v5.0 : y/n
+MQTT_V5 ?= n
+
+4M_LD :=
+8M_LD :=
+MODEL_LD :=
+PSRAM_LD :=
+SDIO_LD :=
+
+ifeq ($(MODEL_FEATURE), AH4)
+ifeq ($(FLASH_SIZE), 8M)
+FLASH_SIZE=4M
+endif
+endif
+
+NIMBLE_ROOT = $(RTOS_TOP)/ble-host/$(BLE_HOST)
+ifneq (none,$(BLE_HOST))
+include $(NIMBLE_ROOT)/Makefile_host.include
+CFLAGS_EXT += -DBLE_HOST_MODE=1
+endif
+
+CFLAGS_EXT += -DSMC_MAPING=$(TYPE_NUM)
+
+ifeq (itcm_64K,$(CACHE_TYPE))
+CFLAGS_EXT += -DCACHE_64K=1
+CFLAGS_EXT += -DCACHE_EILM=1
+endif
+
+ifeq (itcm_32K,$(CACHE_TYPE))
+CFLAGS_EXT += -DCACHE_EILM=1
+endif
+
+ifeq (ahb_64K,$(CACHE_TYPE))
+CFLAGS_EXT += -DCACHE_64K=1
+CFLAGS_EXT += -DCACHE_AHB=1
+endif
+
+ifeq (ahb_32K,$(CACHE_TYPE))
+CFLAGS_EXT += -DCACHE_AHB=1
+endif
+
+ifeq (y,$(CONFIG_SONOFF_CUSTOMER))
+CFLAGS_EXT +=   -DSONOFF_CUSTOMER=1
+endif
+
+ifeq (y,$(CONFIG_MORE_MEMORY))
+CFLAGS_EXT +=   -DCONFIG_MORE_MEMORY=1
+OPTIM = -Os
+endif
+
+ifeq (y, $(CONFIG_TX_POWER_LIMIT_COUNTRY))
+CFLAGS_EXT += -DCONFIG_TX_POWER_LIMIT_COUNTRY=1 
+endif
+
+ifeq (y,$(ARDUINO))
+CFLAGS_EXT +=   -DARDUINO   
+CONFIG_ALI_YUN_LIB=n
+CONFIG_JOY_LINK_LIB=n
+CONFIG_FILE_SYSTEM_SUPPORT=n
+CONFIG_AT_CMD_SUPPORT=y
+CONFIG_MBEDTLS_SUPPORT=y
+CONFIG_AT_SSLCONN=n
+CONFIG_CSJON_ENABLE=y
+CONFIG_MQTT_AT_CMD_LIB=n
+CONFIG_OTA_SUPPORT=y
+CONFIG_PS_ENABLE=y
+CONFIG_WPS_SUPPORT=n
+CONFIG_UART_ECHO=y
+CONFIG_UART_CMD_DEBUG=n
+CONFIG_ADC_ENABLE=n
+CONFIG_SOFTAP_INIT=n
+CONFIG_EWLINK_SMARTCONFIG=n
+CONFIG_ALI_SWITCH=n
+CONFIG_ALI_LIGHT=n
+endif
+
+ifeq (y,$(WPS))
+ CFLAGS_EXT += -DCONFIG_WPS=1
+endif
+ifeq (y,$(OTA_COMPRESS_BIN))
+ CFLAGS_EXT += -DCONFIG_OTA_COMPRESS_BIN=1
+endif
+
+ifeq (y,$(FPGA))
+ CFLAGS_EXT += -DFPGA=1
+else
+ CFLAGS_EXT += -DFPGA=0
+endif
+
+CFLAGS_EXT +=-DCHIP_ATHENAB=1
+CFLAGS_EXT +=-DCHIP_ARES=2
+CFLAGS_EXT +=-DCHIP_ARES_B=3
+CFLAGS_EXT +=-DCHIP_HERA_A=4
+CFLAGS_EXT +=-DCHIP_HERA_B=5
+CFLAGS_EXT +=-DCHIP_HERA_C=5
+CFLAGS_EXT +=-DCHIP_HERA_D=6
+CFLAGS_EXT +=-DCHIP_JUNO=7
+CFLAGS_EXT +=-DCHIP_EROS=8
+
+ifeq (EROS,$(CHIP))
+CFLAGS_EXT += -DCHIP_TYPE=CHIP_EROS
+endif
+
+ifeq (JUNO,$(CHIP))
+ CFLAGS_EXT += -DCHIP_TYPE=CHIP_JUNO
+endif
+
+ifeq (y,$(ARDUINO))
+CFLAGS_EXT +=   -DARDUINO  
+endif
+
+
+ifeq (1M,$(FLASH_SIZE))
+CFLAGS_EXT += -DFLASH_USE_1MBYTE_SIZE
+else
+ifeq ($(CONFIG_FILE_SYSTEM_SUPPORT),y)
+	 CFLAGS_EXT += -DFLASH_USE_FS_2MFBYTE_SIZE
+else
+	ifeq (2M_FS,$(FLASH_SIZE))
+	 CFLAGS_EXT += -DFLASH_USE_FS_2MFBYTE_SIZE
+	else
+	ifeq (4M,$(FLASH_SIZE))
+	 CFLAGS_EXT += -DFLASH_USE_4MBYTE_SIZE
+	 4M_LD := _4M
+	else
+	ifeq (8M,$(FLASH_SIZE))
+	 CFLAGS_EXT += -DFLASH_USE_8MBYTE_SIZE
+	 8M_LD := _8M
+	else
+	 CFLAGS_EXT += -DFLASH_USE_2MBYTE_SIZE
+	endif
+	endif
+	endif
+endif
+endif
+
+ifeq (y,$(PSRAM_ENABLE))
+CFLAGS_EXT += -DPSRAM_SUPPORT=1
+PSRAM_LD := _psram
+else
+CFLAGS_EXT += -DPSRAM_SUPPORT=0
+endif
+
+ifeq (y,$(SDIO_ENABLE))
+CFLAGS_EXT += -DUSE_HI_SDIO=1
+SDIO_LD := _sdio
+else
+CFLAGS_EXT += -DUSE_HI_SDIO=0
+endif
+
+CFLAGS_EXT += -DSVN_VER=$(SVN_VER)
+CFLAGS_EXT += -DIOT_SDK_VER=$(SDK_VER)
+
+ifeq (AP,$(HMACMODE))
+ CFLAGS_EXT += -DHMAC_AP_MODE
+ CFLAGS_EXT += -DWIFI_SUBSYS
+ REL_DIR = iot_ap
+else
+ CFLAGS_EXT += -DHMAC_STA_MODE 
+ REL_DIR = iot_sta
+endif
+
+
+ifeq (XIP,$(MODE))
+ OPT_LLINIT := y
+ OPT_REMAP  := n 
+ CFLAGS_EXT += -DXIP_MODE=1
+else
+ OPT_LLINIT := n 
+ CFLAGS_EXT += -DLOAD_MODE=1
+endif
+
+#JOYLINK DEF 
+ CFLAGS_EXT +=-D__ATBM_6421__
+
+
+
+ifeq (y,$(EX9))
+  LDFLAGS += -Wl,--mexecit -mexecit -Wl,--mexport-ex9=ex9.exp
+  CFLAGS_EXT += -Wl,--mexecit -mexecit
+else
+  LDFLAGS += -Wl,--mno-execit -mno-execit
+  CFLAGS_EXT += -DCONFIG_NO_NDS32_EXT_EX9 -Wl,--mno-execit
+  NO_EX9=y
+endif
+
+
+
+
+ifeq (y,$(OPT_LLINIT))
+ CFLAGS_EXT += -DCFG_LLINIT
+endif
+
+ifeq (y,$(OPT_REMAP))
+ CFLAGS_EXT +=-DCFG_REMAP
+endif
+ifeq (y,$(LWIP_2_1_2))
+ CFLAGS_EXT +=-DLWIP_2_1_2
+endif
+#
+#MBEDTLS Control
+#
+MBEDTLS_OPEN := y
+ifeq (y,$(MBEDTLS_OPEN))
+MBEDTLS_DEF := -DATBM_MBEDTLS_OPEN
+
+#change the value of MBEDTLS_CONFIG_FILE to use different configuration template
+MBEDTLS_DEF	+= -D MBEDTLS_CONFIG_FILE='"config_atbm.h"'
+
+#MBEDTLS work mode, client or server
+MBEDTLS_CLIENT_MODE := y
+ifeq (y,$(MBEDTLS_CLIENT_MODE))
+MBEDTLS_DEF	+= -D MBEDTLS_WORK_IN_CLIENT_MODE=1
+else ###ifeq (y,$(MBEDTLS_CLIENT_MODE))
+MBEDTLS_DEF	+= -D MBEDTLS_WORK_IN_SERVER_MODE=1
+endif ###ifeq (y,$(MBEDTLS_CLIENT_MODE))
+
+else ###ifeq (y,$(MBEDTLS_OPEN))
+MBEDTLS_DEF :=
+endif
+
+#
+#1, ALIYUN_SDK_BUILD set y will compile ALIYUN_SDK 2, ALIYUN_MQTT_WITH_TLS set y will build ALI yun with TLS.
+#
+ALIYUN_SDK_BUILD := y
+
+# LWIP path: we use our lwip currently.
+
+
+RTOS_SRC_PATH			:= $(RTOS_TOP_INCLUDE)/../src
+RTOS_COMM_PATH			:= $(RTOS_TOP_INCLUDE)/rtos-comm
+LIB_PATH			:= $(RTOS_COMM_PATH)/library
+
+ifeq (y,$(LWIP_2_1_2))
+LWIP_PATH			:= $(RTOS_SRC_PATH)/extern_src/lwip-2.1.2
+INCLUDE_LWIP_PATH			:= $(LWIP_PATH)/include/
+else
+LWIP_PATH			:= $(RTOS_SRC_PATH)/extern_src/lwip
+INCLUDE_LWIP_PATH			:= $(LWIP_PATH)/src/include/
+endif
+ALIYUN_PATH			:=$(RTOS_SRC_PATH)/extern_src/ali-sdk-v3.0.1
+ALIYUN_MQTT_PATH			:=$(RTOS_SRC_PATH)/extern_src/ali_sdk
+JOYLINK_PATH			:=$(RTOS_SRC_PATH)/extern_src/joylink2.0
+FREERTOS_PATH			:=$(RTOS_SRC_PATH)/extern_src/rtos-freertos
+ifeq ($(SUPPORT_MATTER),y)
+MBEDTLS_PATH			:= $(RTOS_SRC_PATH)/extern_src/mbedtls-2.28.2/include/mbedtls
+MBEDTLS_INCLUDE_PATH			:=$(RTOS_SRC_PATH)/extern_src/mbedtls-2.28.2/include
+else
+MBEDTLS_PATH			:= $(RTOS_SRC_PATH)/extern_src/mbedtls/include/mbedtls
+MBEDTLS_INCLUDE_PATH			:=$(RTOS_SRC_PATH)/extern_src/mbedtls/include
+endif
+ifeq ($(MBEDTLS_NEW),y)
+MBEDTLS_PATH			:= $(RTOS_SRC_PATH)/extern_src/mbedtls-3.6.4/include/mbedtls
+MBEDTLS_INCLUDE_PATH			:=$(RTOS_SRC_PATH)/extern_src/mbedtls-3.6.4/include
+endif
+LIB_JPEG_PATH			:= $(RTOS_COMM_PATH)/library/jpeg
+LIB_NDSVFS_PATH			:= $(RTOS_COMM_PATH)/library/ndsvfs
+LIB_MAD_PATH			:= $(RTOS_COMM_PATH)/library/mad
+LIB_SDL_PATH			:= $(RTOS_COMM_PATH)/library/sdl
+LIB_NDS_AUDIO_PATH		:= $(RTOS_COMM_PATH)/library/nlib_audio
+LIB_NDS_AUDIO_INC_PATH		:= $(LIB_NDS_AUDIO_PATH)/nlib_audio_api
+RTOS_PATH_INCLUDE			:= $(RTOS_TOP_INCLUDE)/rtos-freertos/
+RTOS_API_PATH  := $(RTOS_PATH_INCLUDE)/api
+CONFIG_PATH			:= $(RTOS_COMM_PATH)/include/config
+BSP_PATH			:= $(RTOS_COMM_PATH)/bsp
+LIB_WIFI_PATH		:= $(RTOS_COMM_PATH)/driver/wifi
+LIBC_PATH			:= $(RTOS_COMM_PATH)/libc
+DRIVER_PATH			:= $(RTOS_SRC_PATH)/driver
+CLI_PATH			:= $(RTOS_SRC_PATH)/cli
+AT_PATH			:= $(RTOS_COMM_PATH)/at
+APP_JOYLINK_PATH			:= $(RTOS_SRC_PATH)/examples/joylinkapp
+APP_ALIYUN_PATH			:= $(RTOS_SRC_PATH)/examples/aliyun_app
+FREERTOS_ROOT_PATH		:= $(RTOS_PATH_INCLUDE)/kernel
+CPU_DEF_PATH			:= $(RTOS_COMM_PATH)/bsp/CPU_DEF
+LIB_MQTT_PATH		:= $(RTOS_SRC_PATH)/extern_src/mqtt
+LIB_WEBSOCKET_PATH		:= $(RTOS_SRC_PATH)/extern_src/websocket
+APP_HTTP_CLIENT_PATH		:= $(RTOS_SRC_PATH)/examples/http_client
+APP_EX_CONFIG_PATH		:= $(RTOS_SRC_PATH)/examples/ex_config
+
+CLI_PATH_NEW		:= $(RTOS_SRC_PATH)/cli_new
+
+LIB_MATTER_PATH			:= $(RTOS_SRC_PATH)/examples/matter
+LIB_EASYFLASH_PATH		:= $(LIB_MATTER_PATH)/easyflash
+LIB_EASYFLASH_INC_PATH	:= $(LIB_MATTER_PATH)/easyflash/inc
+ROUTE_HOOK_PATH			:= $(LIB_MATTER_PATH)/route_hook
+
+########################################################################################################
+MOD_EPTA_DIR			=	$(LIB_WIFI_PATH)/mod_epta
+MOD_GLOBAL_DIR		=	$(LIB_WIFI_PATH)/mod_global
+MOD_HIF_DIR				=	$(LIB_WIFI_PATH)/mod_hif
+MOD_PHY_DIR				=	$(LIB_WIFI_PATH)/mod_phy
+MOD_PLATFORM_DIR	=	$(LIB_WIFI_PATH)/mod_platform
+MOD_SDD_DIR				=	$(LIB_WIFI_PATH)/mod_sdd
+PROJ_ARM_WSM_DIR	=	$(LIB_WIFI_PATH)/proj_arm_wsc
+MOD_HMAC_DIR		  =	$(LIB_WIFI_PATH)/mod_hmac
+MOD_WPA_DIR				=	$(LIB_WIFI_PATH)/mod_wpa
+MOD_DRIVER_DIR		=	$(DRIVER_PATH)
+###############################################
+MOD_EPTA_INC_DIR		=	$(MOD_EPTA_DIR)/export
+MOD_EPTA_INT_INC_DIR		=	$(MOD_EPTA_DIR)/int
+MOD_GLOBAL_INC_DIR		=	$(MOD_GLOBAL_DIR)/int
+MOD_HIF_INC_DIR			=	$(MOD_HIF_DIR)/export
+MOD_PHY_INC_DIR			=	$(MOD_PHY_DIR)/export
+MOD_PHY_INT_INC_DIR		=	$(MOD_PHY_DIR)/int
+MOD_PHY_BB_INC_DIR		=	$(MOD_PHY_DIR)/int/bb
+MOD_PHY_IFH_INC_DIR		=	$(MOD_PHY_DIR)/int/if_headers
+MOD_PHY_MOD_INC_DIR		=	$(MOD_PHY_DIR)/int/modem
+MOD_PHY_REG_INC_DIR		=	$(MOD_PHY_DIR)/int/reg_config
+MOD_PHY_RF_INC_DIR		=	$(MOD_PHY_DIR)/int/rf
+MOD_PHY_RF_8601_INC_DIR		=	$(MOD_PHY_DIR)/int/rf/8601_c1
+MOD_PHY_RF_CUT1_INC_DIR		=	$(MOD_PHY_DIR)/int/rf/cut1
+MOD_PHY_RFA_INC_DIR		=	$(MOD_PHY_DIR)/int/rf/rf_access
+MOD_PHY_SDD_INC_DIR		=	$(MOD_PHY_DIR)/int/sdd_hdlr
+MOD_PLATFORM_INC_DIR		=	$(MOD_PLATFORM_DIR)/export
+MOD_PLATFORM_INT_INC_DIR	=	$(MOD_PLATFORM_DIR)/int
+MOD_SDD_INC_DIR			=	$(MOD_SDD_DIR)/export
+MOD_SDD_INT_INC_DIR		=	$(MOD_SDD_DIR)/int
+PROJ_ARM_WSM_INC_DIR		=	$(PROJ_ARM_WSM_DIR)/export
+PROJ_ARM_WSM_ADAPT_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/adapt
+PROJ_ARM_WSM_ADAPT_TX_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/adapt/tx_pipeline
+PROJ_ARM_WSM_LMC_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/lmc
+PROJ_ARM_WSM_TXP_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/lmc/tx_pipeline
+PROJ_ARM_WSM_PAS_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/pas
+PROJ_ARM_WSM_SYS_INC_DIR	=	$(PROJ_ARM_WSM_DIR)/int/sys
+
+###### Source paths
+MOD_EPTA_SRC_DIR		=	$(MOD_EPTA_DIR)/int
+MOD_GLOBAL_SRC_DIR		=	$(MOD_GLOBAL_DIR)/int
+MOD_HIF_SRC_DIR			=       $(MOD_HIF_DIR)/int
+MOD_PHY_SRC_DIR			=	$(MOD_PHY_DIR)/int
+MOD_PLATFORM_SRC_DIR		=	$(MOD_PLATFORM_DIR)/int
+MOD_SDD_SRC_DIR			=	$(MOD_SDD_DIR)/int
+PROJ_ARM_WSM_SRC_DIR		=	$(PROJ_ARM_WSM_DIR)/int
+
+###### Header files search paths
+
+WIFI_SEARCH_PATH		=	-I$(PROJ_ARM_WSM_DIR) \
+				-I$(PROJ_ARM_WSM_INC_DIR) \
+				-I$(PROJ_ARM_WSM_PAS_INC_DIR) \
+				-I$(PROJ_ARM_WSM_ADAPT_INC_DIR) \
+				-I$(PROJ_ARM_WSM_ADAPT_TX_INC_DIR) \
+				-I$(PROJ_ARM_WSM_LMC_INC_DIR) \
+				-I$(PROJ_ARM_WSM_TXP_INC_DIR) \
+				-I$(PROJ_ARM_WSM_SYS_INC_DIR) \
+				-I$(MOD_PLATFORM_INC_DIR) \
+				-I$(MOD_PLATFORM_INT_INC_DIR) \
+				-I$(MOD_PHY_RF_INC_DIR) \
+				-I$(MOD_PHY_REG_INC_DIR) \
+				-I$(MOD_PHY_RF_8601_INC_DIR) \
+				-I$(MOD_PHY_INT_INC_DIR) \
+				-I$(MOD_PHY_MOD_INC_DIR) \
+				-I$(MOD_PHY_IFH_INC_DIR) \
+				-I$(MOD_PHY_RFA_INC_DIR) \
+				-I$(MOD_PHY_SDD_INC_DIR) \
+				-I$(MOD_HIF_INC_DIR) \
+				-I$(MOD_GLOBAL_INC_DIR) \
+				-I$(MOD_EPTA_INC_DIR) \
+				-I$(MOD_EPTA_INT_INC_DIR) \
+				-I$(MOD_PHY_BB_INC_DIR) \
+				-I$(MOD_SDD_INC_DIR) \
+				-I$(MOD_SDD_INT_INC_DIR) \
+				-I$(MOD_PHY_INC_DIR) \
+				-I$(MOD_HMAC_DIR) \
+				-I$(MOD_WPA_DIR) \
+				-I$(LIB_WIFI_PATH)\
+				-I$(MOD_DRIVER_DIR)/eeprom \
+				-I$(MOD_DRIVER_DIR)/flash \
+				-I$(MOD_DRIVER_DIR)/gpio \
+				-I$(MOD_DRIVER_DIR)/dma  \
+				-I$(MOD_DRIVER_DIR)/spi \
+				-I$(RTOS_SRC_PATH)
+				
+				
+				
+#################################################
+## header files is used to copy,so need to delete -I
+#################################################
+
+USED_CP_WIFI_SEARCH_PATH		=	$(PROJ_ARM_WSM_DIR) \
+				$(PROJ_ARM_WSM_INC_DIR) \
+				$(PROJ_ARM_WSM_PAS_INC_DIR) \
+				$(PROJ_ARM_WSM_ADAPT_INC_DIR) \
+				$(PROJ_ARM_WSM_ADAPT_TX_INC_DIR) \
+				$(PROJ_ARM_WSM_LMC_INC_DIR) \
+				$(PROJ_ARM_WSM_TXP_INC_DIR) \
+				$(PROJ_ARM_WSM_SYS_INC_DIR) \
+				$(MOD_PLATFORM_INC_DIR) \
+				$(MOD_PLATFORM_INT_INC_DIR) \
+				$(MOD_PHY_RF_INC_DIR) \
+				$(MOD_PHY_REG_INC_DIR) \
+				$(MOD_PHY_RF_8601_INC_DIR) \
+				$(MOD_PHY_INT_INC_DIR) \
+				$(MOD_PHY_MOD_INC_DIR) \
+				$(MOD_PHY_IFH_INC_DIR) \
+				$(MOD_PHY_RFA_INC_DIR) \
+				$(MOD_PHY_SDD_INC_DIR) \
+				$(MOD_HIF_INC_DIR) \
+				$(MOD_GLOBAL_INC_DIR) \
+				$(MOD_EPTA_INC_DIR) \
+				$(MOD_EPTA_INT_INC_DIR) \
+				$(MOD_PHY_BB_INC_DIR) \
+				$(MOD_SDD_INC_DIR) \
+				$(MOD_SDD_INT_INC_DIR) \
+				$(MOD_PHY_INC_DIR) \
+				$(MOD_HMAC_DIR) \
+				$(MOD_WPA_DIR) \
+				$(LIB_WIFI_PATH)\
+				$(MOD_DRIVER_DIR)/eeprom \
+				$(MOD_DRIVER_DIR)/flash \
+				$(MOD_DRIVER_DIR)/gpio \
+				$(MOD_DRIVER_DIR)/dma  \
+				$(MOD_DRIVER_DIR)/spi
+				
+				
+
+WIFI_CFLAGS += -DHW_VERSION=0x00080015 -DWPA_SUPPLICANT -DANDES -DCFG_AE210P -DCFG_MAKEFILE  -c $(CEXTFLAGS) -Wall \
+	-fno-builtin -fomit-frame-pointer -funroll-loops  -nostdlib  \
+	-fno-strict-aliasing -ffunction-sections  -DUSE_HI_INTERNAL=1 -DIOT_PLATFORM  -Wl,--gc-sections   -ffunction-sections -fdata-sections
+CFLAGS_EXT += $(WIFI_CFLAGS)
+######################################################################################################
+
+
+#
+# Define all OSC needs.
+#
+
+PLATFORM_PATH   := $(BSP_PATH)/AE210P
+
+ifeq (y, $(ROM_PATCH))
+LDSCRIPT        := ld/altobeam_load_eros_$(MODEL_LD)$(CACHE_TYPE)_$(TYPE_NUM)_patch$(4M_LD)$(8M_LD)$(PSRAM_LD)$(SDIO_LD).ld
+else
+LDSCRIPT        := ld/altobeam_load_eros_$(MODEL_LD)$(CACHE_TYPE)_$(TYPE_NUM)$(4M_LD)$(8M_LD)$(PSRAM_LD)$(SDIO_LD).ld
+endif
+
+CONFIG_H        := $(CONFIG_PATH)/ae210p.h
+LIB_JPEG_DEF	:= -DNO_GETENV
+LIB_MAD_DEF	:= -DFPM_DEFAULT
+LIB_SDL_DEF	:= -DHAVE_MALLOC
+OS_DEF		:= -DCONFIG_OS_FREERTOS
+
+
+
+LIB_JPEG_DEF	:= -DNO_GETENV
+LIB_MAD_DEF	:= -DFPM_DEFAULT
+LIB_SDL_DEF	:= -DHAVE_MALLOC
+OS_DEF		:= -DCONFIG_OS_FREERTOS -DIOT_SDK  
+
+INCLUDE_PATH := \
+	-I${RTOS_COMM_PATH}/include \
+	-I$(FREERTOS_ROOT_PATH)/Demo/Common/include \
+	-I$(FREERTOS_ROOT_PATH)/Source/ \
+	-I${RTOS_API_PATH}/inc \
+	-I$(BSP_PATH) \
+	-I$(CPU_DEF_PATH) \
+	-I$(PLATFORM_PATH) \
+	-I$(RTOS_PATH_INCLUDE) \
+	-I$(FREERTOS_PATH) \
+	-I$(FREERTOS_PATH)/include \
+	-I$(RTOS_PATH_INCLUDE)/hal \
+	-I$(RTOS_PATH_INCLUDE)/nds32 \
+	-I$(DRIVER_PATH) \
+	-I$(DRIVER_PATH)/timer \
+	-I$(DRIVER_PATH)/flash \
+	-I$(DRIVER_PATH)/e2prom \
+	-I$(DRIVER_PATH)/uart \
+	-I$(DRIVER_PATH)/adc \
+	-I$(DRIVER_PATH)/i2c \
+	-I$(LWIP_PATH)/include \
+	-I$(INCLUDE_LWIP_PATH) \
+	-I$(INCLUDE_LWIP_PATH)/lwip \
+	-I$(INCLUDE_LWIP_PATH)/ipv4 \
+	-I$(INCLUDE_LWIP_PATH)/netif \
+	-I$(JOYLINK_PATH)/auth \
+	-I$(JOYLINK_PATH)/joylink \
+	-I$(JOYLINK_PATH)/json \
+	-I$(LIB_PATH)/ \
+	-I$(LIB_JPEG_PATH) \
+	-I$(LIB_NDSVFS_PATH)/ \
+	-I$(LIB_NDSVFS_PATH)/include \
+	-I$(LIB_SDL_PATH)/include \
+	-I$(LIB_NDS_AUDIO_INC_PATH) \
+	-I$(APP_WIFI_PATH) \
+	-I${RTOS_COMM_PATH}/app/httpserver/oslib \
+	-I$(AT_PATH) \
+  -I$(RTOS_TOP_INCLUDE)/rtos-comm/library \
+  -I$(RTOS_TOP_INCLUDE)/rtos-freertos/api \
+  -I$(RTOS_TOP_INCLUDE)/../src/examples/wifi \
+  -I$(RTOS_TOP_INCLUDE)/../src/examples/test \
+  -I$(RTOS_TOP_INCLUDE)/../src/examples/net_server \
+  -I$(RTOS_TOP_INCLUDE)/../src/examples/mbedtls_app \
+	-I$(RTOS_TOP_INCLUDE)/../src/at/ \
+  -I$(RTOS_TOP_INCLUDE)/rtos-comm/library/lwip_apps/sntp \
+  -I$(RTOS_TOP_INCLUDE)/rtos-comm/library/lwip_apps/dhcp_server \
+  -I$(RTOS_TOP_INCLUDE)/rtos-comm/library/lwip_apps/httpd \
+  -I$(RTOS_TOP_INCLUDE)/../src/extern_src/httpd/ \
+  -I$(RTOS_TOP_INCLUDE)/../src/extern_src/json \
+  -I$(RTOS_TOP_INCLUDE)/../src/examples/ \
+  -I$(APP_JOYLINK_PATH) \
+  -I$(APP_ALIYUN_PATH) \
+  -I$(APP_ALIYUN_PATH)/config \
+  -I$(MBEDTLS_PATH) \
+  -I$(MBEDTLS_INCLUDE_PATH) \
+  -I$(LIB_MQTT_PATH)/include \
+  -I$(APP_HTTP_CLIENT_PATH) \
+  -I$(APP_EX_CONFIG_PATH) \
+  -I$(LIB_WEBSOCKET_PATH) \
+  -I$(LIB_WEBSOCKET_PATH)/wslay \
+  $(WIFI_SEARCH_PATH)   
+
+ifeq ($(SUPPORT_MATTER),y)
+INCLUDE_PATH +=	-I$(LIB_EASYFLASH_PATH) \
+	-I$(LIB_EASYFLASH_INC_PATH) \
+	-I$(ROUTE_HOOK_PATH)
+endif
+
+ifeq ($(CONFIG_UART_USE_NEW),y)
+INCLUDE_PATH += -I$(CLI_PATH_NEW)
+CFLAGS_EXT += -DCONFIG_UART_USE_NEW
+else
+INCLUDE_PATH += -I$(CLI_PATH)
+endif
+
+ifneq (none,$(BLE_HOST))
+INCLUDE_PATH +=	-I$(RTOS_TOP)/ble-host/firmware
+INCLUDE_PATH += $(NIMBLE_INCLUDE_PATH)
+endif
+
+ifeq ($(MQTT_V5), y)
+INCLUDE_PATH +=	-I$(LIB_MQTT_PATH)/include/V5
+CFLAGS_EXT += -DMQTTV5
+else
+INCLUDE_PATH +=	-I$(LIB_MQTT_PATH)/include/V3
+endif
+#################### ALL_INCLUDE_PATH ##############
+## ALL_INCLUDE_PATH is used to copy 
+####################################################	 
+USED_CP_INCLUDE_PATH := \
+	${RTOS_COMM_PATH}/include \
+	$(FREERTOS_ROOT_PATH)/Demo/Common/include \
+	$(FREERTOS_ROOT_PATH)/Source/include \
+	${RTOS_API_PATH}/inc \
+	$(BSP_PATH) \
+	$(CPU_DEF_PATH) \
+	$(PLATFORM_PATH) \
+	$(RTOS_PATH_INCLUDE) \
+	$(RTOS_PATH_INCLUDE)/hal \
+	$(RTOS_PATH_INCLUDE)/nds32 \
+	$(DRIVER_PATH) \
+	$(DRIVER_PATH)/timer \
+	$(DRIVER_PATH)/flash \
+	$(DRIVER_PATH)/e2prom \
+	$(CLI_PATH) \
+	$(LWIP_PATH)/src/include \
+	$(LWIP_PATH)/src/include/lwip \
+	$(LWIP_PATH)/src/include/ipv4 \
+	$(LWIP_PATH)/src/netif \
+	$(JOYLINK_PATH)/auth \
+	$(JOYLINK_PATH)/example \
+	$(JOYLINK_PATH)/json \
+	$(JOYLINK_PATH)/joylink \
+	$(JOYLINK_PATH)/smnt \
+	$(LIB_PATH)/ \
+	$(LIB_JPEG_PATH) \
+	$(LIB_NDSVFS_PATH)/ \
+	$(LIB_NDSVFS_PATH)/include \
+	$(LIB_SDL_PATH)/include \
+	$(LIB_NDS_AUDIO_INC_PATH) \
+	$(APP_WIFI_PATH) \
+	${RTOS_COMM_PATH}/app/httpserver/oslib \
+	$(AT_PATH) \
+	$(USED_CP_WIFI_SEARCH_PATH)
+
+
+
+#Check GCC version
+VERSION := $(shell $(CC) --version | grep ^$(CC) | sed 's/^.* //g')
+GCC_VERSION := $(shell echo $(VERSION)| sed -e 's/\.\([0-9][0-9]\)/\1/g' -e 's/\.\([0-9]\)/0\1/g' -e 's/^[0-9]\{3,4\}$$/&00/' )
+
+# GCC version before 4.9.3 doesn't support -flto
+ifneq ($(shell expr `echo $(GCC_VERSION)` \< 40903 ),1)
+ifneq (linux,$(BUILD_PLATFORM))
+#	CFLAGS_EXT += -flto -DNDS32_SID
+endif
+endif
+
+CFLAGS := \
+	$(INCLUDE_PATH) \
+	-Wall \
+	$(LIB_JPEG_DEF) \
+	$(LIB_MAD_DEF) \
+	$(LIB_SDL_DEF) \
+	$(OS_DEF) \
+	$(SMALL_HEAP_DEF) \
+	-fno-builtin -fomit-frame-pointer -funroll-loops -nostdlib  \
+	-fno-strict-aliasing -ffunction-sections \
+	$(CMODEL) \
+	$(OPTIM) \
+	$(OSC_DEF) \
+	$(OSC_DEBUG_DEF) \
+	$(CFLAGS_EXT) \
+	$(MBEDTLS_DEF) \
+	$(ALI_YUN_CFLAGS) 
+
+
+ifeq ($(SIM),y)
+CFLAGS += -DCFG_B2B_SIM -DCFG_B2B_SIMU
+endif
+ifneq ($(Linux),y)
+CFLAGS += -DMK_OS_WINDOWS
+endif
+
+
+
+
+LD_FLAGS	:= $(OPTIM) -fno-builtin -nostartfiles -static -Wl,--gc-sections,--undefine=__rtos_signature_freertos_v8_0_0  -ffunction-sections -fdata-sections 
+
+AFLAGS		:= -fno-builtin
+
+ifeq ($(shell echo | $(CC) -E -dM - | grep __NDS32_EXT_IFC__ > /dev/null && echo IFC),IFC)
+ifeq ($(NO_IFC),y)
+CFLAGS += -mno-ifc -DCONFIG_NO_NDS32_EXT_IFC
+LD_FLAGS += -Wl,--mno-ifc
+endif
+else
+ifneq ($(NO_IFC),)
+$(error this toolchain do not support IFC extension)
+endif
+endif
+
+CFLAGS += -DportasmHANDLE_INTERRUPT=mext_interrupt -D__freertos_irq_stack_top=_stack -MMD
+CFLAGS += -fomit-frame-pointer -fno-strict-aliasing -fno-builtin -funroll-loops -ffunction-sections -fdata-sections -mcmodel=large
+CFLAGS += -DANDES_N25=1 -DANDES_N9=0
+LD_FLAGS += -Wl,--mno-relax-cross-section-call -Wl,--mno-execit
+LD_FLAGS += -mcmodel=large
+
+
+include $(LWIP_PATH)/Makefile.include
+
+# add INTC check
+ifeq ($(NO_EXT_INTC),y)
+CFLAGS += -DCONFIG_NO_EXT_INTC
+endif
+
+ifeq ($(CONFIG_JOY_LINK_LIB),y)
+CFLAGS_EXT += -DCONFIG_JOY_LINK
+endif
+
+ifeq ($(CONFIG_ALI_YUN_LIB),y)
+CFLAGS += -DCONFIG_ALI_YUN
+include $(ALIYUN_PATH)/Makefile.include
+endif
+
+ifeq ($(CONFIG_FILE_SYSTEM_SUPPORT),y)
+CFLAGS += -DCONFIG_SSFS
+endif
+
+ifeq ($(CONFIG_MQTT_AT_CMD_LIB),y)
+CFLAGS += -DCONFIG_MQTT_AT_CMD
+##include $(ALIYUN_MQTT_PATH)/Makefile.include
+endif
+
+ifeq ($(CONFIG_WEBSOCKET_LIB),y)
+CFLAGS += -DCONFIG_WEBSOCKET
+endif
+
+ifeq ($(CONFIG_AT_SSLCONN),y)
+CFLAGS += -DAT_SSLCONN
+endif
+
+ifeq ($(CONFIG_MBEDTLS_SUPPORT),y)
+CFLAGS += -DCONFIG_MBEDTLS_SUPPORT
+endif
+
+ifeq ($(CONFIG_CSJON_ENABLE),y)
+CFLAGS += -DCONFIG_CSJON_ENABLE
+endif
+
+ifeq ($(CONFIG_PS_ENABLE),y)
+CFLAGS += -DCONFIG_PS_ENABLE
+endif
+
+ifeq ($(CONFIG_UART_ECHO),y)
+CFLAGS += -DCONFIG_UART_ECHO
+endif
+
+ifeq ($(CONFIG_UART_CMD_DEBUG),y)
+CFLAGS += -DCONFIG_UART_CMD_DEBUG
+endif
+
+ifeq ($(CONFIG_ADC_ENABLE),y)
+CFLAGS += -DCONFIG_ADC_ENABLE
+endif
+
+ifeq ($(CONFIG_I2CMASTER_ENABLE),y)
+CFLAGS += -DCONFIG_I2CMASTER_ENABLE
+endif
+
+ifeq ($(CONFIG_OTA_SUPPORT),y)
+CFLAGS += -DCONFIG_OTA_SUPPORT
+endif
+
+ifeq ($(CONFIG_AT_CMD_SUPPORT),y)
+CFLAGS += -DCONFIG_AT_CMD_SUPPORT
+endif
+
+ifeq ($(CONFIG_EWLINK_SMARTCONFIG),y)
+CFLAGS += -DCONFIG_EWLINK_SMARTCONFIG
+endif
+
+ifeq ($(CONFIG_ALI_LIGHT),y)
+CFLAGS += -DCONFIG_ALI_LIGHT
+endif
+
+ifeq ($(CONFIG_8266_AT_CMD),y)
+CFLAGS += -DCONFIG_8266_AT_CMD
+endif
+
+ifeq ($(CONFIG_SPI_SLAVE_FUNC),y)
+CFLAGS += -DCONFIG_SPI_FUNC
+CFLAGS += -DCONFIG_SPI_SLAVE_FUNC
+else
+ifeq ($(CONFIG_SPI_FUNC),y)
+CFLAGS += -DCONFIG_SPI_FUNC
+endif
+endif
+
+ifeq ($(CONFIG_SHENGTENG),y)
+CFLAGS += -DCONFIG_SHENGTENG
+endif
+
+ifeq ($(CONFIG_UART_NUM_SWAP),y)
+CFLAGS += -DCONFIG_UART_NUM_SWAP
+endif
+
+ifeq ($(CONFIG_UART_01),y)
+CFLAGS += -DUSE_IO1_0_UART=1
+else
+CFLAGS += -DUSE_IO1_0_UART=0
+endif
+
+ifeq (y, $(CONFIG_APSTA_NAPT))
+CFLAGS += -DCONFIG_APSTA_NAPT=1
+endif
+
+ifeq ($(CONFIG_WPA3_SUPPORT),y)
+CFLAGS += -DCONFIG_SAE=1 -DCONFIG_IEEE80211W=1 -DENABLE_11W=1
+endif
+
+AFLAGS +=
+CFLAGS += -Wno-format -Wno-stringop-truncation -Wno-format-nonliteral -Wno-format-security -mctor-dtor
+CPPFLAGS := $(INCLUDE_PATH) -fno-builtin -nostdlib -std=gnu++17 -fpermissive -mctor-dtor
+LD_FLAGS += -lstdc++ -mctor-dtor
+
+ifeq ($(SUPPORT_MATTER),y)
+CFLAGS += -DSUPPORT_MATTER
+CPPFLAGS += -DNO_BOOL
+LDSCRIPT := ld/altobeam_load_eros_$(CACHE_TYPE)_$(TYPE_NUM)$(4M_LD)$(8M_LD)_matter.ld
+endif
+
+ifeq ($(SUPPORT_IPV6),y)
+CFLAGS += -DSUPPORT_IPV6
+endif
+
+ifeq ($(DCDC_CONFIG), single_dcdc)
+CFLAGS += -DSINGLE_DCDC_SET
+else
+ifeq ($(DCDC_CONFIG), double_ioctrl_atbm)
+CFLAGS += -DDOUBLE_IOCTRL_ATBM_SET
+else
+CFLAGS += -DDOUBLE_IOCTRL_SET
+endif
+endif
+
+ifeq ($(CRYSTAL32_CONFIG), no_32k)
+CFLAGS += -DCRYSTAL32_CONFIG_NO_32K
+else
+ifeq ($(CRYSTAL32_CONFIG), inner_32k)
+CFLAGS += -DCRYSTAL32_CONFIG_INNER_32K
+else
+CFLAGS += -DCRYSTAL32_CONFIG_OUTER_32K
+endif
+endif
+
+CFLAGS += $(CFLAGS)  -std=gnu99 -fgnu89-inline -Wno-unused-but-set-variable -Wno-unused-variable -Wno-unused-parameter -Wno-missing-field-initializers -Wno-sign-compare -Wno-missing-braces -Wno-unused-label -Wno-unused-function -Wno-type-limits

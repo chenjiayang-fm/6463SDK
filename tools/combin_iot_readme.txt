@@ -1,0 +1,1 @@
+Usage: combin_iot.exe fw1.bin fw2.bin -o fw1_update.bin fw2_update.bin -p iot_flag iot_version iot_updataCnt

@@ -1,0 +1,1 @@
+{"product_key": "a1lZ36UjP0g", "device_name": "light_test1", "device_secret": "OsX84swOGraHIRlzvMxC5NsMsUZ2wdZN"}         {"light":"low","clod":1,"warm":1,"rgb":1,"pwm_freq":10000} 

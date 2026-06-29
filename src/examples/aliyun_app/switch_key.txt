@@ -1,0 +1,1 @@
+{"product_key": "a12thOKaeCy", "device_name": "switch_test8", "device_secret": "eeL1l7f6qvTgu4rtRvrVpXBuehfWnWMO"}         {"ch0":2,"bt0":3,"led":22,"led_on":"low","ch_on":"low"} 

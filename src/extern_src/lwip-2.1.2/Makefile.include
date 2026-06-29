@@ -1,0 +1,164 @@
+
+# COREFILES, CORE4FILES: The minimum set of files needed for lwIP.
+COREFILES=$(LWIP_PATH)/core/init.c \
+	$(LWIP_PATH)/core/def.c \
+	$(LWIP_PATH)/core/dns.c \
+	$(LWIP_PATH)/core/inet_chksum.c \
+	$(LWIP_PATH)/core/ip.c \
+	$(LWIP_PATH)/core/mem.c \
+	$(LWIP_PATH)/core/memp.c \
+	$(LWIP_PATH)/core/netif.c \
+	$(LWIP_PATH)/core/pbuf.c \
+	$(LWIP_PATH)/core/raw.c \
+	$(LWIP_PATH)/core/stats.c \
+	$(LWIP_PATH)/core/sys.c \
+	$(LWIP_PATH)/core/tcp.c \
+	$(LWIP_PATH)/core/tcp_in.c \
+	$(LWIP_PATH)/core/tcp_out.c \
+	$(LWIP_PATH)/core/timeouts.c \
+	$(LWIP_PATH)/core/udp.c
+
+CORE4FILES=$(LWIP_PATH)/core/ipv4/autoip.c \
+	$(LWIP_PATH)/core/ipv4/dhcp.c \
+	$(LWIP_PATH)/core/ipv4/etharp.c \
+	$(LWIP_PATH)/core/ipv4/icmp.c \
+	$(LWIP_PATH)/core/ipv4/igmp.c \
+	$(LWIP_PATH)/core/ipv4/ip4_frag.c \
+	$(LWIP_PATH)/core/ipv4/ip4.c \
+	$(LWIP_PATH)/core/ipv4/ip4_addr.c
+
+CORE6FILES=$(LWIP_PATH)/core/ipv6/dhcp6.c \
+	$(LWIP_PATH)/core/ipv6/ethip6.c \
+	$(LWIP_PATH)/core/ipv6/icmp6.c \
+	$(LWIP_PATH)/core/ipv6/inet6.c \
+	$(LWIP_PATH)/core/ipv6/ip6.c \
+	$(LWIP_PATH)/core/ipv6/ip6_addr.c \
+	$(LWIP_PATH)/core/ipv6/ip6_frag.c \
+	$(LWIP_PATH)/core/ipv6/mld6.c \
+	$(LWIP_PATH)/core/ipv6/nd6.c
+
+# APIFILES: The files which implement the sequential and socket APIs.
+APIFILES=$(LWIP_PATH)/api/api_lib.c \
+	$(LWIP_PATH)/api/api_msg.c \
+	$(LWIP_PATH)/api/err.c \
+	$(LWIP_PATH)/api/netbuf.c \
+	$(LWIP_PATH)/api/netdb.c \
+	$(LWIP_PATH)/api/netifapi.c \
+	$(LWIP_PATH)/api/sockets.c \
+	$(LWIP_PATH)/api/tcpip.c
+
+# NETIFFILES: Files implementing various generic network interface functions
+NETIFFILES=$(LWIP_PATH)/netif/ethernet.c \
+	$(LWIP_PATH)/netif/slipif.c
+
+# SIXLOWPAN: 6LoWPAN
+SIXLOWPAN=$(LWIP_PATH)/netif/lowpan6.c \
+
+# PPPFILES: PPP
+PPPFILES=$(LWIP_PATH)/netif/ppp/auth.c \
+	$(LWIP_PATH)/netif/ppp/ccp.c \
+	$(LWIP_PATH)/netif/ppp/chap-md5.c \
+	$(LWIP_PATH)/netif/ppp/chap_ms.c \
+	$(LWIP_PATH)/netif/ppp/chap-new.c \
+	$(LWIP_PATH)/netif/ppp/demand.c \
+	$(LWIP_PATH)/netif/ppp/eap.c \
+	$(LWIP_PATH)/netif/ppp/ecp.c \
+	$(LWIP_PATH)/netif/ppp/eui64.c \
+	$(LWIP_PATH)/netif/ppp/fsm.c \
+	$(LWIP_PATH)/netif/ppp/ipcp.c \
+	$(LWIP_PATH)/netif/ppp/ipv6cp.c \
+	$(LWIP_PATH)/netif/ppp/lcp.c \
+	$(LWIP_PATH)/netif/ppp/magic.c \
+	$(LWIP_PATH)/netif/ppp/mppe.c \
+	$(LWIP_PATH)/netif/ppp/multilink.c \
+	$(LWIP_PATH)/netif/ppp/ppp.c \
+	$(LWIP_PATH)/netif/ppp/pppapi.c \
+	$(LWIP_PATH)/netif/ppp/pppcrypt.c \
+	$(LWIP_PATH)/netif/ppp/pppoe.c \
+	$(LWIP_PATH)/netif/ppp/pppol2tp.c \
+	$(LWIP_PATH)/netif/ppp/pppos.c \
+	$(LWIP_PATH)/netif/ppp/upap.c \
+	$(LWIP_PATH)/netif/ppp/utils.c \
+	$(LWIP_PATH)/netif/ppp/vj.c \
+	$(LWIP_PATH)/netif/ppp/polarssl/arc4.c \
+	$(LWIP_PATH)/netif/ppp/polarssl/des.c \
+	$(LWIP_PATH)/netif/ppp/polarssl/md4.c \
+	$(LWIP_PATH)/netif/ppp/polarssl/md5.c \
+	$(LWIP_PATH)/netif/ppp/polarssl/sha1.c
+
+# LWIPNOAPPSFILES: All LWIP files without apps
+LWIPNOAPPSFILES=$(COREFILES) \
+	$(CORE4FILES) \
+	$(CORE6FILES) \
+	$(APIFILES) \
+	$(NETIFFILES) \
+	$(PPPFILES) \
+	$(SIXLOWPAN)
+
+# SNMPFILES: SNMPv2c agent
+SNMPFILES=$(LWIP_PATH)/apps/snmp/snmp_asn1.c \
+	$(LWIP_PATH)/apps/snmp/snmp_core.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_icmp.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_interfaces.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_ip.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_snmp.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_system.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_tcp.c \
+	$(LWIP_PATH)/apps/snmp/snmp_mib2_udp.c \
+	$(LWIP_PATH)/apps/snmp/snmp_msg.c \
+	$(LWIP_PATH)/apps/snmp/snmpv3.c \
+	$(LWIP_PATH)/apps/snmp/snmp_netconn.c \
+	$(LWIP_PATH)/apps/snmp/snmp_pbuf_stream.c \
+	$(LWIP_PATH)/apps/snmp/snmp_raw.c \
+	$(LWIP_PATH)/apps/snmp/snmp_scalar.c \
+	$(LWIP_PATH)/apps/snmp/snmp_table.c \
+	$(LWIP_PATH)/apps/snmp/snmp_threadsync.c \
+	$(LWIP_PATH)/apps/snmp/snmp_traps.c \
+	$(LWIP_PATH)/apps/snmp/snmpv3_mbedtls.c \
+	$(LWIP_PATH)/apps/snmp/snmpv3_dummy.c
+
+# HTTPDFILES: HTTP server
+HTTPDFILES=$(LWIP_PATH)/apps/http/fs.c \
+	$(LWIP_PATH)/apps/http/httpd.c
+
+# LWIPERFFILES: IPERF server
+LWIPERFFILES=$(LWIP_PATH)/apps/lwiperf/lwiperf.c 
+
+# SNTPFILES: SNTP client
+SNTPFILES=$(LWIP_PATH)/apps/sntp/sntp.c
+
+# MDNSFILES: MDNS responder
+MDNSFILES=$(LWIP_PATH)/apps/mdns/mdns.c
+
+# NETBIOSNSFILES: NetBIOS name server
+NETBIOSNSFILES=$(LWIP_PATH)/apps/netbiosns/netbiosns.c
+
+# TFTPFILES: TFTP server files
+TFTPFILES=$(LWIP_PATH)/apps/tftp/tftp_server.c \
+    $(LWIP_PATH)/apps/tftp/tftp_common.c \
+    $(LWIP_PATH)/apps/tftp/tftp_client.c \
+    $(LWIP_PATH)/apps/tftp/tftp_ota.c
+
+# LWIPAPPFILES: All LWIP APPs
+LWIPAPPFILES=$(SNMPFILES) \
+	$(HTTPDFILES) \
+	$(LWIPERFFILES) \
+	$(SNTPFILES) \
+	$(MDNSFILES) \
+	$(NETBIOSNSFILES) \
+	$(TFTPFILES) 
+
+
+LIB_LWIP_SRC  += $(COREFILES)
+LIB_LWIP_SRC  += $(CORE4FILES)
+LIB_LWIP_SRC  += $(CORE6FILES)
+LIB_LWIP_SRC  += $(APIFILES)
+LIB_LWIP_SRC  += $(NETIFFILES)
+LIB_LWIP_SRC  += $(LWIP_PATH)/include/arch/sys_arch.c
+LIB_LWIP_SRC  += $(LWIP_PATH)/netif/ethernetif.c
+
+ifeq ($(CONFIG_EWELINK_MDNS_SUPPORT),y)
+LIB_LWIP_SRC  += $(MDNSFILES)
+LIB_LWIP_SRC  += $(HTTPDFILES)
+endif

@@ -1,0 +1,253 @@
+/*
+ * This file is part of the EasyFlash Library.
+ *
+ * Copyright (c) 2015-2019, Armink, <armink.ztl@gmail.com>
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * 'Software'), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * Function: Portable interface for each platform.
+ * Created on: 2015-01-16
+ */
+
+#include <easyflash.h>
+#include <stdarg.h>
+
+/* default environment variables set for user */
+static const ef_env default_env_set[1] = {
+	{"ATBM6461", "123", 0},
+};
+
+static SemaphoreHandle_t env_cache_lock = NULL;
+
+/**
+ * Flash port for hardware initialize.
+ *
+ * @param default_env default ENV set for user
+ * @param default_env_size default ENV size
+ *
+ * @return result
+ */
+EfErrCode ef_port_init(ef_env const **default_env, size_t *default_env_size) {
+    EfErrCode result = EF_NO_ERR;
+
+    *default_env = default_env_set;
+    *default_env_size = sizeof(default_env_set) / sizeof(default_env_set[0]);
+
+    env_cache_lock = xSemaphoreCreateMutex();
+
+    return result;
+}
+
+/**
+ * Read data from flash.
+ * @note This operation's units is word.
+ *
+ * @param addr flash address
+ * @param buf buffer to store read data
+ * @param size read bytes size
+ *
+ * @return result
+ */
+EfErrCode ef_port_read(uint32_t addr, uint32_t *buf, size_t size) {
+    EfErrCode result = EF_NO_ERR;
+
+    if (buf == NULL)
+    {
+        return EF_READ_ERR;
+    }
+
+    /* You can add your code under here. */
+    flash_read(addr, buf, size);
+
+    return result;
+}
+
+/**
+ * Erase data on flash.
+ * @note This operation is irreversible.
+ * @note This operation's units is different which on many chips.
+ *
+ * @param addr flash address
+ * @param size erase bytes size
+ *
+ * @return result
+ */
+EfErrCode ef_port_erase(uint32_t addr, size_t size) {
+    EfErrCode result = EF_NO_ERR;
+    int i;
+
+    /* make sure the start address is a multiple of EF_ERASE_MIN_SIZE */
+    EF_ASSERT(addr % EF_ERASE_MIN_SIZE == 0);
+
+    /* You can add your code under here. */
+    for(i=addr; i<addr + size;i+=DEVICE_SECTOR_SIZE)
+    {
+        flash_sector_erase(i);
+        atcwdt200_restart_wdt();
+    }
+
+    return result;
+}
+/**
+ * Write data to flash.
+ * @note This operation's units is word.
+ * @note This operation must after erase. @see flash_erase.
+ *
+ * @param addr flash address
+ * @param buf the write data buffer
+ * @param size write bytes size
+ *
+ * @return result
+ */
+EfErrCode ef_port_write(uint32_t addr, const uint32_t *buf, size_t size) {
+	int i = 0;
+	uint32_t trans_addr = addr;
+	uint32_t wLen = 0;
+	uint32_t remain_check = 0;
+	u8 *data =(u8 *) buf;
+	char data_cache[DEVICE_PAGE_SIZE];
+	EfErrCode result = EF_NO_ERR;
+
+	/* You can add your code under here. */
+	//check addr page-aligned
+	if (addr & 0xff)
+	{
+		wLen =  DEVICE_PAGE_SIZE - (addr & 0xff);
+		wLen = MIN(wLen, size);
+		trans_addr = addr&0xffffff00;
+		//memcpy(&data_cache,(const void *) trans_addr, DEVICE_PAGE_SIZE);
+		
+    	flash_read(trans_addr, &data_cache, DEVICE_PAGE_SIZE);
+		memcpy(&data_cache[addr & 0xff], data, wLen);
+		if (flash_page_program(trans_addr,(UINT32 *) &data_cache, DEVICE_PAGE_SIZE)!= FLASH_SUCCESS)
+		{
+			DBG_Printf("ef_port_write flash_page_program1 error, addr=0x%x\n", trans_addr);
+			return EF_WRITE_ERR;
+		}
+		trans_addr += DEVICE_PAGE_SIZE;
+		size -= wLen;
+		data += wLen;
+	}
+	for (i=0; i<size;i+=DEVICE_PAGE_SIZE)
+	{
+		//check data page-aligned
+		remain_check = size - i;
+		if (remain_check < DEVICE_PAGE_SIZE)
+		{
+    		flash_read((const void *)i+trans_addr, &data_cache, DEVICE_PAGE_SIZE);
+			//memcpy(&data_cache, (const void *)i+trans_addr, DEVICE_PAGE_SIZE);
+			memcpy(&data_cache, data+i, remain_check);
+			if (flash_page_program((i+trans_addr),(UINT32 *)&data_cache,DEVICE_PAGE_SIZE)!= FLASH_SUCCESS)
+			{
+				iot_printf("flash_page_program2 error! page addr=0x%x\n",i+trans_addr);
+				return EF_WRITE_ERR;
+			}
+		}
+		else
+		{
+			if (flash_page_program((i+trans_addr),(UINT32 *)(data+i),DEVICE_PAGE_SIZE)!= FLASH_SUCCESS)
+			{
+				iot_printf("flash_page_program3 error! page addr=0x%x\n",i+trans_addr);
+				return EF_WRITE_ERR;
+			}
+		}
+		atcwdt200_restart_wdt();
+	}
+
+	return result;
+}
+
+/**
+ * lock the ENV ram cache
+ */
+void ef_port_env_lock(void) {
+    
+    /* You can add your code under here. */
+    xSemaphoreTake(env_cache_lock, portMAX_DELAY);
+}
+
+/**
+ * unlock the ENV ram cache
+ */
+void ef_port_env_unlock(void) {
+    
+    /* You can add your code under here. */
+    xSemaphoreGive(env_cache_lock);
+}
+
+
+/**
+ * This function is print flash debug info.
+ *
+ * @param file the file which has call this function
+ * @param line the line number which has call this function
+ * @param format output format
+ * @param ... args
+ *
+ */
+void ef_log_debug(const char *file, const long line, const char *format, ...) {
+
+#ifdef PRINT_DEBUG
+
+    va_list args;
+
+    /* args point to the first variable parameter */
+    va_start(args, format);
+
+    /* You can add your code under here. */
+    
+    va_end(args);
+
+#endif
+
+}
+
+/**
+ * This function is print flash routine info.
+ *
+ * @param format output format
+ * @param ... args
+ */
+void ef_log_info(const char *format, ...) {
+    va_list args;
+
+    /* args point to the first variable parameter */
+    va_start(args, format);
+
+    /* You can add your code under here. */
+    
+    va_end(args);
+}
+/**
+ * This function is print flash non-package info.
+ *
+ * @param format output format
+ * @param ... args
+ */
+void ef_print(const char *format, ...) {
+    va_list args;
+
+    /* args point to the first variable parameter */
+    va_start(args, format);
+
+    /* You can add your code under here. */
+    
+    va_end(args);
+}

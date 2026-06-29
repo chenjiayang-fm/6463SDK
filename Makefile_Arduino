@@ -1,0 +1,405 @@
+
+MY_SRC ?=$(shell pwd)
+RTOS_TOP := $(MY_SRC)/
+##FLASH size FLASH_SIZE: 1M 2M
+FLASH_SIZE := 1M
+LWIP_SOURCE_SDK := n
+
+include Makefile.ver_svn
+include $(RTOS_TOP)/Makefile.include
+RTOS_COMM_PATH := $(RTOS_TOP)/src/
+SDK_LWIP_PATH := $(RTOS_COMM_PATH)/extern_src/lwip
+ALI_SDK_PATH := $(RTOS_COMM_PATH)/extern_src/ali_sdk
+
+APP_ALIYUN_PATH			:= $(RTOS_COMM_PATH)/examples/aliyun_app
+APP_JOYLINK_PATH		:= $(RTOS_COMM_PATH)/examples/joylinkapp
+ALI_HTTP_SAMPLE := $(sort $(wildcard $(APP_ALIYUN_PATH)/http/*.c))
+ALI_MQTT_SAMPLE := $(sort $(wildcard $(APP_ALIYUN_PATH)/mqtt/*.c))
+ALI_OTA_SAMPLE := $(sort $(wildcard $(APP_ALIYUN_PATH)/ota/*.c))
+JOYLINK_SAMPLE := $(sort $(wildcard $(APP_JOYLINK_PATH)/*.c))
+
+APP_WIFI_SRC	:=	$(RTOS_COMM_PATH)/examples/wifi/app_wifi.c \
+						$(RTOS_COMM_PATH)/examples/wifi/wifi.c  \
+						$(RTOS_COMM_PATH)/examples/tcp_socket/tcpapp.c \
+						$(RTOS_COMM_PATH)/examples/udp_socket/udpapp.c \
+						$(RTOS_COMM_PATH)/examples/webserver/webserver.c \
+						$(RTOS_COMM_PATH)/examples/net_server/net_server.c  \
+						$(RTOS_COMM_PATH)/examples/net_server/atbmconn.c \
+						$(RTOS_COMM_PATH)/examples/tftp_client/tftp_app.c  \
+						$(RTOS_COMM_PATH)/examples/test/sys_test.c \
+						$(RTOS_COMM_PATH)/examples/user_app/user_main.c \
+						 $(RTOS_COMM_PATH)/driver/uart/uart.c
+						
+				
+APP_ATCMD_SRC	:=	$(RTOS_COMM_PATH)/at/app_wifi_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_sys_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_net_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_dev_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_test_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_wifi_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_AT_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_flash_cmd.c  \
+						$(RTOS_COMM_PATH)/at/app_AT_cmd_comm.c \
+						$(RTOS_COMM_PATH)/at/app_AT_cmd.c \
+						$(RTOS_COMM_PATH)/at/app_custom_AT_cmd.c
+
+
+
+
+#
+#  Light-weight IP TCP/IP network protocol
+#
+SRC_API := \
+	api_lib.c \
+	api_msg.c \
+	err.c \
+	netbuf.c \
+	netdb.c \
+	netifapi.c \
+	sockets.c \
+	tcpip.c
+
+SRC_CORE := \
+	dhcp.c \
+	dns.c \
+	init.c \
+	mem.c \
+	memp.c \
+	netif.c \
+	raw.c \
+	stats.c \
+	sys.c \
+	tcp.c \
+	tcp_in.c \
+	tcp_out.c \
+	udp.c
+
+#	pbuf.c \
+
+SRC_CORE_IPV4 := \
+	autoip.c \
+	icmp.c \
+	igmp.c \
+	inet.c \
+	inet_chksum.c \
+	ip.c \
+	ip_addr.c \
+	ip_frag.c
+
+SRC_CORE_SNMP := \
+	asn1_dec.c \
+	asn1_enc.c \
+	mib2.c \
+	mib_structs.c \
+	msg_in.c \
+	msg_out.c
+
+SRC_NETIF := \
+	etharp.c \
+	loopif.c \
+	slipif.c 
+	
+#	ethernetif.c \
+#	sys_arch.c
+
+SRC_NETIF_PPP := \
+	auth.c \
+	chap.c \
+	chpms.c \
+	fsm.c \
+	ipcp.c \
+	lcp.c \
+	magic.c \
+	md5.c \
+	pap.c \
+	ppp.c \
+	ppp_oe.c \
+	randm.c \
+	vj.c
+	
+SDK_LIB_LWIP_SRC := \
+	$(addprefix $(SDK_LWIP_PATH)/src/api/,$(SRC_API)) \
+	$(addprefix $(SDK_LWIP_PATH)/src/core/,$(SRC_CORE)) \
+	$(addprefix $(SDK_LWIP_PATH)/src/core/ipv4/,$(SRC_CORE_IPV4)) \
+	$(addprefix $(SDK_LWIP_PATH)/src/core/snmp/,$(SRC_CORE_SNMP)) \
+	$(addprefix $(SDK_LWIP_PATH)/src/netif/,$(SRC_NETIF)) \
+	$(addprefix $(SDK_LWIP_PATH)/src/netif/ppp/,$(SRC_NETIF_PPP))
+
+
+##
+##	ALI SDK
+##
+ALI_COAP := \
+	iotx_ca_cert.c \
+	iotx_coap_api.c
+	
+ALI_COAP_LIB_SRC := \
+	$(addprefix $(ALI_SDK_PATH)/coap/, $(ALI_COAP)) 
+ALI_COAP_PACKAGE_LIB_SRC := $(sort $(wildcard $(ALI_SDK_PATH)/packages/iot-coap-c/*.c))
+	
+ALI_GUIDER := \
+	guider.c \
+	id2_guider.c
+	
+ALI_GUIDER_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/guider/, $(ALI_GUIDER))
+
+ALI_HTTP := \
+	iotx_http_api.c
+	
+ALI_HTTP_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/http/, $(ALI_HTTP))
+	
+ALI_LITE_LOG := \
+	lite-log.c
+	
+ALI_LITE_LOG_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/LITE-log/,$(ALI_LITE_LOG))
+
+ALI_LITE_UTILS := \
+	json_parser.c \
+	json_token.c \
+	lite-utils_prog.c \
+	lite-utils_testsuites.c \
+	mem_stats.c \
+	string_utils.c
+	
+ALI_LITE_UTILS_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/LITE-utils/,$(ALI_LITE_UTILS))
+
+ALI_MQTT := \
+	mqtt_client.c 
+	
+	
+ALI_MQTT_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/mqtt/, $(ALI_MQTT))
+ALI_MQTT_PACKAGE_LIB_SRC := $(sort $(wildcard $(ALI_SDK_PATH)/mqtt/MQTTPacket/*.c))
+	
+ALI_OTA := \
+	ota.c \
+	ota_coap.c \
+	ota_fetch.c \
+	ota_lib.c \
+	ota_mqtt.c
+	
+ALI_OTA_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/ota/, $(ALI_OTA))	
+	
+ALI_SHADOW := \
+	shadow.c \
+	shadow_common.c \
+	shadow_delta.c \
+	shadow_update.c
+	
+ALI_SHADOW_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/shadow/, $(ALI_SHADOW))
+
+ALI_SYSTEM := \
+	ca.c \
+	device.c \
+	report.c
+	
+ALI_SYSTEM_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/system/, $(ALI_SYSTEM))
+	
+ALI_TFS := \
+	id2_crypto.c \
+	tfs_demo.c \
+	tfs_uttest.c
+	
+ALI_TFS_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/tfs/, $(ALI_TFS)) \
+	$(sort $(wildcard $(ALI_SDK_PATH)/tfs/platform/*.c))		
+	
+ALI_SRC_DIGEST := $(sort $(wildcard $(ALI_SDK_PATH)/utils/digest/*.c))	
+ALI_SRC_MISE := $(sort $(wildcard $(ALI_SDK_PATH)/utils/misc/*.c))	
+
+ALI_LIB_UTILS_SRC := \
+	${ALI_SRC_DIGEST} \
+	${ALI_SRC_MISE}
+	
+ALI_SDK_IMPL_LIB_SRC := $(ALI_SDK_PATH)/sdk-impl/sdk-impl.c
+	
+ALI_PLATFORM := \
+	HAL_TCP_linux.c \
+	HAL_UDP_linux.c \
+	HAL_OS_linux.c
+	
+ALI_PLATFORM_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/platform/os/ubuntu/, $(ALI_PLATFORM))
+
+ALI_MBEDTLS := \
+	HAL_DTLS_mbedtls.c \
+	HAL_TLS_mbedtls.c
+	
+ALI_MBEDTLS_LIB_SRC := $(addprefix $(ALI_SDK_PATH)/platform/ssl/mbedtls/, $(ALI_MBEDTLS))	
+
+LIB_ALI_SDK_SRC := \
+	${ALI_COAP_LIB_SRC} \
+	${ALI_GUIDER_LIB_SRC} \
+	${ALI_HTTP_LIB_SRC} \
+	${ALI_LITE_LOG_LIB_SRC} \
+	${ALI_LITE_UTILS_LIB_SRC} \
+	${ALI_MQTT_LIB_SRC} \
+	${ALI_MQTT_PACKAGE_LIB_SRC} \
+	${ALI_OTA_LIB_SRC} \
+	${ALI_SHADOW_LIB_SRC} \
+	${ALI_SYSTEM_LIB_SRC} \
+	${ALI_TFS_LIB_SRC} \
+	${ALI_LIB_UTILS_SRC} \
+	${ALI_COAP_PACKAGE_LIB_SRC} \
+	${ALI_SDK_IMPL_LIB_SRC} \
+	${ALI_PLATFORM_LIB_SRC} \
+	${ALI_MBEDTLS_LIB_SRC} 
+##################################################################
+#								 																								#
+# We have applications		:ARDUINO /	WIFI						 												#
+##################################################################
+APP ?= ARDUINO
+
+WIFI_DRIVER_SRC	:= ${UART_DRIVER_SRC}\
+									${FLASH_DRIVER_SRC} \
+									${GPIO_DRIVER_SRC} \
+	
+##########################################################################
+
+LDSCRIPT := ./ld/altobeam_load.ld
+LDSCRIPT_ARDUINO := ./ld/altobeam_load_arduino.ld
+CONFIG_H = $(RTOS_TOP)/include/rtos-comm/include/config/ae210p.h
+
+
+#################################################################
+#																																#
+# Source code to each application																#
+#																																#
+#################################################################
+SRCS := \
+	${NDS32_SRC} \
+	${RTOS_SRC} \
+	${LIBC_SRC} \
+	${${APP}_DRIVER_SRC} \
+	${${APP}_LIB_SRC} \
+	${RTOS_API_SRC} \
+	${APP_ATCMD_SRC}
+	
+
+
+${APP}_SRCS		:= ${SRCS} ${APP_${APP}_SRC} 
+${APP}_AS_SRCS	+= ${BOOT_SRC}
+ 
+# % can match to all the strings
+${APP}_OBJS := $(patsubst %.S,%.o,$(patsubst %.c,%.o,${${APP}_SRCS}))
+${APP}_AS_OBJS := $(patsubst %.S,%.o,${${APP}_AS_SRCS})
+
+OBJS = ${${APP}_OBJS} ${${APP}_AS_OBJS}
+
+
+
+.SUFFIXES : .o .c .S
+
+.c.o : $(CONFIG_H)
+	$(CC)  -c $(CFLAGS) $< -o $@
+.S.o : $(CONFIG_H) 
+	$(CC)  -c $(CFLAGS) $(AFLAGS) $< -o $@
+	
+#################### ALL OBJS FOR LIBRARY ########################
+APP_WIFI_SRC_OBJS := $(patsubst %.S,%.o,$(patsubst %.c,%.o,${APP_WIFI_SRC}))
+APP_ATCMD_SRC_OBJS := $(patsubst %.S,%.o,$(patsubst %.c,%.o,${APP_ATCMD_SRC}))
+SDK_LIB_LWIP_SRC_OBJS := $(patsubst %.S,%.o,$(patsubst %.c,%.o,${SDK_LIB_LWIP_SRC}))
+SDK_LIB_LWIP_SRC_EXTERN_OBJS := $(SDK_LWIP_PATH)/src/core/pbuf.o  $(SDK_LWIP_PATH)/src/netif/ethernetif.o   $(SDK_LWIP_PATH)/src/netif/sys_arch.o 
+##################################################################
+
+SDK_LIB_ALI_SRC_OBJS := $(patsubst %.S,%.o,$(patsubst %.c,%.o,${LIB_ALI_SDK_SRC}))
+libaliyun.a:${SDK_LIB_ALI_SRC_OBJS}
+	$(AR) rc libaliyun.a ${SDK_LIB_ALI_SRC_OBJS}
+	mv libaliyun.a ${RTOS_TOP}/lib
+	
+libapp.a: ${APP_WIFI_SRC_OBJS}
+	$(AR) rc libapp.a ${APP_WIFI_SRC_OBJS}
+	mv libapp.a ${RTOS_TOP}/lib
+	
+
+libatcmd.a: ${APP_ATCMD_SRC_OBJS}
+	$(AR) rc libatcmd.a ${APP_ATCMD_SRC_OBJS}
+	mv libatcmd.a ${RTOS_TOP}/lib
+	
+##################################################################
+ifeq (y,$(LWIP_SOURCE_SDK))
+
+liblwip.a: ${SDK_LIB_LWIP_SRC_OBJS} $(SDK_LIB_LWIP_SRC_EXTERN_OBJS)
+	$(AR) rc liblwip.a ${SDK_LIB_LWIP_SRC_OBJS} $(SDK_LIB_LWIP_SRC_EXTERN_OBJS)
+	mv liblwip.a ${RTOS_TOP}/lib
+	
+SDK_LIBS := libapp.a libatcmd.a liblwip.a libaliyun.a
+
+else
+
+SDK_LIBS := libapp.a libatcmd.a 
+endif	
+##################################################################
+	
+IOT_LIBS := libwifi.a \
+		libbsp.a \
+		librtos.a \
+		libcom.a \
+		libdev.a \
+		liblwip.a \
+		liblwipapps.a \
+		libapi.a \
+		libboot.a \
+		libjoylink.a \
+		libaliyun.a \
+		libmbedtls.a \
+		$(SDK_LIBS)
+	  
+ALL_IOT_LIBS := $(addprefix ./lib/,${IOT_LIBS})
+ALL_SDK_LIBS := $(addprefix ./lib/,${SDK_LIBS})
+
+ 
+WIFI.elf: $(CONFIG_H) ${KCONFIG_CONFIG} ${${APP}_OBJS} ${${APP}_AS_OBJS}  ${SDK_LIBS}
+	@echo ">>>>>>>>>>>>>> sdk make start <<<<<<<<<<<<<<"
+	@echo  ${ALL_IOT_LIBS}
+	$(CC) -T$(LDSCRIPT) -Wl,-Map,link.map -Wl,--mgen-symbol-ld-script=export.txt -Xlinker "-(" ${ALL_IOT_LIBS} -Xlinker "-)" ${LIB_NDS_AUDIO_A} -Wl,--gc-sections   $(LD_FLAGS) $(LFLAGS_EXT) -o $@
+	$(OBJDUMP) -d -S ${APP}.elf > $(APP).S
+	$(NM) $(NMFLAGS) ${APP}.elf > ${APP}.map
+	nds32le-elf-size ${APP}.elf
+	if test ! -d ./build; then \
+		mkdir ./build; \
+	fi
+	mv ${APP}.elf  ./build
+	mv  ./build/$(APP).elf  ./build/iot.out
+	mv  ./link.map  ./build/ap_link.map
+	nds32le-elf-objcopy -O binary -R .note -R .comment   -R .FLASH_CODE  -R SM_REGION_SHARE -R SM_REGION_ZI   -R SM_REGION_PACKET -S  ./build/iot.out iot_iccm.bin
+	nds32le-elf-objcopy -O binary -j  .FLASH_CODE -S  ./build/iot.out flash.bin
+
+
+ARDUINO.elf: $(CONFIG_H) ${KCONFIG_CONFIG} ${${APP}_OBJS} ${${APP}_AS_OBJS}  ${SDK_LIBS}
+	@echo ">>>>>>>>>>>>>> sdk make start <<<<<<<<<<<<<<"
+	@echo  ${ALL_IOT_LIBS}
+	$(CC) -T$(LDSCRIPT_ARDUINO) -Wl,-Map,link.map -Wl,--mgen-symbol-ld-script=export.txt -Xlinker "-(" ${ALL_IOT_LIBS} -Xlinker "-)" ${LIB_NDS_AUDIO_A} $(LD_FLAGS) $(LFLAGS_EXT) -o $@
+	$(OBJDUMP) -d -S ${APP}.elf > $(APP).S
+	$(NM) $(NMFLAGS) ${APP}.elf > ${APP}.map
+	nds32le-elf-size ${APP}.elf	
+	if test ! -d ./build; then \
+		mkdir ./build; \
+	fi
+	mv ${APP}.elf  ./build
+	mv  ./build/$(APP).elf  ./build/iot.out
+	mv  ./link.map  ./build/ap_link.map
+	nds32le-elf-objcopy -O binary -R .note -R .comment   -R .FLASH_CODE  -R .text -R SM_REGION_SHARE -R SM_REGION_ZI   -R SM_REGION_PACKET -S  ./build/iot.out iot_iccm.bin
+	nds32le-elf-objcopy -O binary -j  .FLASH_CODE -j .text -S  ./build/iot.out flash.bin
+	
+.PHONY: all clean distclean
+all: ${APP}.elf
+
+
+	#用于在bin 文件最后产生checksum，用于升级，具体请看《12	Wifi iot OTA 流程 function》
+	$(RTOS_TOP)/tools/combin_iot.exe iot_iccm.bin flash.bin -o fw_update1.bin fw_update2.bin -p 12965 210 0
+	mv iot_iccm.bin ./bin/firmware_iccm.bin
+	mv flash.bin 	./bin/firmware_flash.bin
+	mv *.bin 		./bin/
+	@echo ">>>>>>>>>>>>>> sdk make end <<<<<<<<<<<<<<"
+
+	
+
+clean:
+	$(RM) ./bin/iot_iccm.bin
+	$(RM) ./bin/flash.bin
+	$(RM) $(ALL_SDK_LIBS)
+	$(RM) $(OBJS) $(SDK_LIB_LWIP_SRC_OBJS) $(APP_ATCMD_SRC_OBJS) $(APP_WIFI_SRC_OBJS) $(SDK_LIB_ALI_SRC_OBJS) $(RTOS_COMM_PATH)/driver/uart/uart.o
+	echo $(RM) $(OBJS) $(SDK_LIB_LWIP_SRC_OBJS) $(APP_ATCMD_SRC_OBJS) $(APP_WIFI_SRC_OBJS) $(SDK_LIB_ALI_SRC_OBJS)
+	
+	
+
+distclean: clean
+	$(RM) -rf build/

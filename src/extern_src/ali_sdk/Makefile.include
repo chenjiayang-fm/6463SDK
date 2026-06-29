@@ -1,0 +1,72 @@
+## SUPPORT_TLS
+## MQTT_PRE_AUTH
+################################################################################
+#||   #ifdef MQTT_PRE_AUTH
+#||       #define SECURE_MODE             MODE_TLS_GUIDER
+#||   #else
+#||       #ifdef SUPPORT_TLS
+#||           #define SECURE_MODE         MODE_TLS_DIRECT
+#||       #else
+#||           #define SECURE_MODE         MODE_TCP_DIRECT_PLAIN
+#||       #endif
+#||   #endifSECURE_MODE
+################################################################################
+
+
+MBEDTLS_OPEN=y
+#
+#1, ALIYUN_SDK_BUILD set y will compile ALIYUN_SDK 2, ALIYUN_MQTT_WITH_TLS set y will build ALI yun with TLS.
+#
+
+ALI_YUN_CFLAGS += -DATBM_MQTT_WITH_TLS
+
+
+CFLAGS += $(ALI_YUN_CFLAGS) \
+				  -I$(ALIYUN_MQTT_PATH)/sdk-impl\
+				  -I$(ALIYUN_MQTT_PATH)/sdk-impl/imports\
+				  -I$(ALIYUN_MQTT_PATH)/LITE-log\
+				  -I$(ALIYUN_MQTT_PATH)/LITE-utils\
+				  -I$(ALIYUN_MQTT_PATH)/system\
+				  -I$(ALIYUN_MQTT_PATH)/guider\
+				  -I$(ALIYUN_MQTT_PATH)/mqtt\
+				  -I$(ALIYUN_MQTT_PATH)/utils\
+				  -I$(ALIYUN_MQTT_PATH)/utils/misc\
+				  -I$(ALIYUN_MQTT_PATH)/utils/digest
+				  
+	
+##
+##	ALI SDK
+##
+
+ALI_MQTT_SRC := $(ALIYUN_MQTT_PATH)/guider/guider.c 		
+ALI_MQTT_SRC += $(ALIYUN_MQTT_PATH)/LITE-log/lite-log.c	
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/LITE-utils//*.c)) 
+ALI_MQTT_SRC += $(ALIYUN_MQTT_PATH)/mqtt/mqtt_client.c
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/mqtt/MQTTPacket/*.c)) 
+	
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/platform/ssl/mbedtls/*.c))	 
+	
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/system/*.c))	
+
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/utils/digest/*.c))	
+ALI_MQTT_SRC += $(sort $(wildcard $(ALIYUN_MQTT_PATH)/utils/misc/*.c))	
+
+
+	
+ALI_MQTT_SRC += $(ALIYUN_MQTT_PATH)/sdk-impl/sdk-impl.c
+	
+ALI_MQTT_SRC += \
+	$(ALIYUN_MQTT_PATH)/platform/os/ubuntu/HAL_TCP_linux.c \
+	$(ALIYUN_MQTT_PATH)/platform/os/ubuntu/HAL_UDP_linux.c \
+	$(ALIYUN_MQTT_PATH)/platform/os/ubuntu/HAL_OS_linux.c
+	
+	
+
+
+
+
+LIB_ALI_SDK_SRC := $(ALI_MQTT_SRC)
+
+
+
+ALI_YUN_2_SRC_OBJS := $(patsubst %.c,%.o,${LIB_ALI_SDK_SRC})
